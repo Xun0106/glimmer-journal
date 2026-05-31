@@ -1,0 +1,1512 @@
+/* ==================================================
+  微光採集誌｜CSS 完整覆蓋版
+  風格：天空白展館 × 明顯流動光暈背景 × 毛玻璃 CTA × Grid 卡片牆
+  更新重點：
+  1. 全站 site-glow 改成明顯可見的流動光場
+  2. glow-orb 光球變大、顏色更濃、移動幅度更明顯
+  3. 加入 site-glow::after 大型掠光霧
+  4. light-card 使用 CSS Grid 骨架，讓 card-actions 穩定靠底
+  5. card-note 固定存在，避免展開 / 未展開時卡片高度跳動
+  6. today-result 是小型橫向今日微光卡
+  7. 所有 font-size 使用 rem
+================================================== */
+
+/* Google Fonts：Chiron Sung HK */
+@import url("https://fonts.googleapis.com/css2?family=Chiron+Sung+HK:ital,wght@0,200..900;1,200..900&display=swap");
+
+/* ==================================================
+  01. 全站基礎設定
+================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  margin: 0;
+  font-family:
+    "Chiron Sung HK", "Noto Serif TC", "Noto Serif CJK TC", "PingFang TC",
+    "Microsoft JhengHei", serif;
+  color: #3c3934;
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+  background:
+    radial-gradient(
+      circle at 12% 4%,
+      rgba(178, 214, 226, 0.28),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 92% 12%,
+      rgba(231, 202, 142, 0.16),
+      transparent 28%
+    ),
+    linear-gradient(180deg, #f9fbfa 0%, #fffaf2 48%, #f6f0e8 100%);
+  overflow-x: hidden;
+}
+
+/* 極淡紙面網點 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.1;
+  background-image: radial-gradient(
+    circle,
+    rgba(60, 57, 52, 0.22) 0.55px,
+    transparent 0.7px
+  );
+  background-size: 7px 7px;
+  mix-blend-mode: soft-light;
+}
+
+/* 原本的低透明多彩背景：保留作為底層氣氛 */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -18%;
+  z-index: -3;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 16% 18%,
+      rgba(93, 220, 209, 0.2),
+      transparent 34%
+    ),
+    radial-gradient(
+      ellipse at 82% 14%,
+      rgba(255, 155, 189, 0.16),
+      transparent 36%
+    ),
+    radial-gradient(
+      ellipse at 72% 52%,
+      rgba(255, 213, 145, 0.18),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 22% 78%,
+      rgba(111, 161, 231, 0.16),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 56% 92%,
+      rgba(169, 154, 203, 0.12),
+      transparent 38%
+    );
+  filter: blur(34px);
+  opacity: 0.88;
+}
+
+/* ==================================================
+  01-1. 全站明顯流動光暈背景
+================================================== */
+
+.site-glow {
+  position: fixed;
+  inset: -10%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 全站大型掠光霧：讓使用者明顯感覺背景有光在流動 */
+.site-glow::after {
+  content: "";
+  position: absolute;
+  width: 56%;
+  height: 170%;
+  left: -64%;
+  top: -34%;
+  transform: rotate(18deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 246, 210, 0.04) 18%,
+    rgba(255, 232, 168, 0.28) 46%,
+    rgba(176, 232, 226, 0.16) 68%,
+    transparent 100%
+  );
+  filter: blur(16px);
+  opacity: 0.92;
+  animation: siteWideLightSweep 13s ease-in-out infinite;
+}
+
+.glow-orb {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  filter: blur(22px);
+  opacity: 0.78;
+  mix-blend-mode: normal;
+  will-change: transform, opacity;
+}
+
+/* 薄荷青綠光球：從左側慢慢穿越畫面 */
+.glow-orb-1 {
+  width: 560px;
+  height: 560px;
+  left: -10%;
+  top: 10%;
+  background: radial-gradient(
+    circle,
+    rgba(93, 220, 209, 0.78) 0%,
+    rgba(93, 220, 209, 0.34) 38%,
+    rgba(255, 255, 255, 0.18) 58%,
+    transparent 74%
+  );
+  animation: siteGlowTravelOne 14s ease-in-out infinite alternate;
+}
+
+/* 粉杏色光球：從右側往中間流動 */
+.glow-orb-2 {
+  width: 620px;
+  height: 620px;
+  right: -14%;
+  top: 28%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 155, 189, 0.62) 0%,
+    rgba(255, 213, 145, 0.34) 42%,
+    rgba(255, 255, 255, 0.16) 60%,
+    transparent 76%
+  );
+  animation: siteGlowTravelTwo 17s ease-in-out infinite alternate;
+}
+
+/* 霧藍紫光球：在頁面下方慢慢浮動 */
+.glow-orb-3 {
+  width: 580px;
+  height: 580px;
+  left: 18%;
+  bottom: -16%;
+  background: radial-gradient(
+    circle,
+    rgba(111, 161, 231, 0.58) 0%,
+    rgba(169, 154, 203, 0.32) 44%,
+    rgba(255, 255, 255, 0.14) 62%,
+    transparent 78%
+  );
+  animation: siteGlowTravelThree 19s ease-in-out infinite alternate;
+}
+
+@keyframes siteGlowTravelOne {
+  0% {
+    transform: translate3d(-8%, 10%, 0) scale(1);
+    opacity: 0.52;
+  }
+
+  35% {
+    transform: translate3d(36%, 24%, 0) scale(1.12);
+    opacity: 0.84;
+  }
+
+  70% {
+    transform: translate3d(62%, -6%, 0) scale(1.04);
+    opacity: 0.72;
+  }
+
+  100% {
+    transform: translate3d(88%, 16%, 0) scale(1.18);
+    opacity: 0.5;
+  }
+}
+
+@keyframes siteGlowTravelTwo {
+  0% {
+    transform: translate3d(12%, -8%, 0) scale(1);
+    opacity: 0.5;
+  }
+
+  40% {
+    transform: translate3d(-34%, 18%, 0) scale(1.14);
+    opacity: 0.82;
+  }
+
+  75% {
+    transform: translate3d(-58%, -2%, 0) scale(1.06);
+    opacity: 0.68;
+  }
+
+  100% {
+    transform: translate3d(-82%, 16%, 0) scale(1.18);
+    opacity: 0.48;
+  }
+}
+
+@keyframes siteGlowTravelThree {
+  0% {
+    transform: translate3d(-12%, 12%, 0) scale(1.08);
+    opacity: 0.46;
+  }
+
+  45% {
+    transform: translate3d(24%, -24%, 0) scale(1);
+    opacity: 0.76;
+  }
+
+  78% {
+    transform: translate3d(48%, -8%, 0) scale(1.18);
+    opacity: 0.66;
+  }
+
+  100% {
+    transform: translate3d(8%, -38%, 0) scale(1.1);
+    opacity: 0.46;
+  }
+}
+
+@keyframes siteWideLightSweep {
+  0% {
+    left: -66%;
+    opacity: 0;
+  }
+
+  16% {
+    opacity: 0.78;
+  }
+
+  52% {
+    opacity: 0.5;
+  }
+
+  82% {
+    left: 118%;
+    opacity: 0;
+  }
+
+  100% {
+    left: 118%;
+    opacity: 0;
+  }
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px 22px 88px;
+}
+
+::selection {
+  background: rgba(216, 168, 78, 0.32);
+  color: #3c3934;
+}
+
+input,
+select,
+textarea,
+button {
+  font-family: inherit;
+}
+
+input,
+select,
+textarea {
+  font-size: 1rem;
+}
+
+/* ==================================================
+  02. Hero｜柔焦彩色浮游入口
+================================================== */
+
+.welcome {
+  position: relative;
+  min-height: 460px;
+  display: grid;
+  place-items: center;
+  padding: 88px 32px;
+  margin-bottom: 42px;
+  border-radius: 46px;
+  text-align: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 16% 18%,
+      rgba(93, 220, 209, 0.42),
+      transparent 36%
+    ),
+    radial-gradient(
+      ellipse at 84% 18%,
+      rgba(255, 155, 189, 0.34),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 54% 68%,
+      rgba(255, 213, 145, 0.36),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 18% 88%,
+      rgba(111, 161, 231, 0.28),
+      transparent 40%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.74),
+      rgba(239, 248, 250, 0.72)
+    );
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 34px 90px rgba(80, 94, 103, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+.welcome::after {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  z-index: 2;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.52) 38%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  filter: blur(6px);
+}
+
+.welcome::before {
+  content: "COLLECTION OF LITTLE LIGHTS";
+  position: absolute;
+  top: 38px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  color: rgba(75, 70, 63, 0.72);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  white-space: nowrap;
+}
+
+/* Hero 浮光掠影裝飾層 */
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 慢慢呼吸的柔焦彩光 */
+.hero-glow::before {
+  content: "";
+  position: absolute;
+  width: 76%;
+  height: 76%;
+  left: -12%;
+  top: 14%;
+  border-radius: 999px;
+  background:
+    radial-gradient(
+      circle at 30% 34%,
+      rgba(255, 255, 255, 0.42),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 58% 46%,
+      rgba(232, 199, 129, 0.24),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 40% 72%,
+      rgba(93, 220, 209, 0.2),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 74% 36%,
+      rgba(255, 155, 189, 0.16),
+      transparent 36%
+    );
+  filter: blur(24px);
+  opacity: 0.86;
+  animation: heroGlowDrift 12s ease-in-out infinite alternate;
+}
+
+/* 淡金與青綠混合的掠光 */
+.hero-glow::after {
+  content: "";
+  position: absolute;
+  width: 34%;
+  height: 170%;
+  left: -42%;
+  top: -36%;
+  transform: rotate(18deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 236, 186, 0.08) 24%,
+    rgba(255, 248, 218, 0.46) 48%,
+    rgba(180, 235, 230, 0.18) 68%,
+    transparent 100%
+  );
+  filter: blur(5px);
+  opacity: 0;
+  animation: heroLightSweep 4.8s ease-in-out infinite;
+}
+
+@keyframes heroGlowDrift {
+  0% {
+    transform: translate(-3%, 2%) scale(1);
+    opacity: 0.72;
+  }
+
+  50% {
+    transform: translate(8%, -4%) scale(1.08);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translate(18%, 3%) scale(1.14);
+    opacity: 0.78;
+  }
+}
+
+@keyframes heroLightSweep {
+  0% {
+    left: -44%;
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.66;
+  }
+
+  38% {
+    opacity: 0.48;
+  }
+
+  68% {
+    left: 112%;
+    opacity: 0;
+  }
+
+  100% {
+    left: 112%;
+    opacity: 0;
+  }
+}
+
+.welcome h1,
+.welcome p {
+  position: relative;
+  z-index: 4;
+}
+
+.welcome h1 {
+  margin: 0 0 22px;
+  color: #342f2a;
+  font-size: clamp(2.75rem, 7vw, 5.25rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.18;
+  text-shadow: 0 2px 20px rgba(255, 255, 255, 0.72);
+}
+
+.welcome p {
+  max-width: 720px;
+  margin: 0 auto;
+  color: #514941;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 400;
+  text-shadow: 0 1px 16px rgba(255, 255, 255, 0.72);
+}
+
+/* ==================================================
+  03. Today｜今日微光
+================================================== */
+
+.today-section {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  min-height: 190px;
+  padding: 34px 42px;
+  margin-bottom: 58px;
+  border-radius: 38px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 14% 14%,
+      rgba(157, 210, 223, 0.22),
+      transparent 34%
+    ),
+    radial-gradient(
+      ellipse at 84% 22%,
+      rgba(232, 199, 129, 0.2),
+      transparent 36%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.86),
+      rgba(246, 250, 250, 0.76)
+    );
+  border: 1px solid rgba(216, 168, 78, 0.3);
+  box-shadow:
+    0 20px 52px rgba(154, 122, 63, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+}
+
+.today-section::before {
+  content: "01 / TODAY'S LIGHT";
+  position: absolute;
+  top: 34px;
+  left: 42px;
+  color: #9d8147;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+}
+
+.today-section::after {
+  content: "✦";
+  position: absolute;
+  top: 34px;
+  right: 42px;
+  color: rgba(216, 168, 78, 0.32);
+  font-size: 3.625rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.today-hint {
+  max-width: 520px;
+  margin: 38px 0 0;
+  color: #5e574f;
+  font-size: 1.125rem;
+  line-height: 1.8;
+}
+
+.today-pick-section {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: end;
+  gap: 18px;
+  padding-right: 88px;
+}
+
+/* 今日微光抽選結果：小型橫向卡片 */
+.today-result {
+  width: min(620px, 100%);
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+  padding: 18px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(216, 168, 78, 0.22);
+  box-shadow: 0 14px 30px rgba(154, 122, 63, 0.08);
+  backdrop-filter: blur(12px);
+}
+
+.today-image {
+  width: 100%;
+  height: 168px;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: 0 12px 26px rgba(75, 88, 94, 0.08);
+}
+
+.today-info {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.today-info h3 {
+  margin: 0;
+  color: #9d8147;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.today-category {
+  margin: 0;
+  color: #64747b;
+  font-size: 0.875rem;
+}
+
+.today-info h4 {
+  margin: 4px 0;
+  color: #35312d;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.today-info p {
+  margin: 2px 0;
+  color: #5e574f;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.today-moment {
+  padding-top: 4px;
+  color: #746b61;
+  font-size: 0.875rem;
+}
+
+/* ==================================================
+  04. Archive｜微光展區
+================================================== */
+
+.gallery-section {
+  display: grid;
+  gap: 24px;
+}
+
+.gallery-section h2 {
+  margin: 0;
+  color: #35312d;
+  font-size: 2.125rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.gallery-section h2::before {
+  content: "02 / ARCHIVE";
+  display: block;
+  margin-bottom: 8px;
+  color: #9d8147;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+}
+
+/* ==================================================
+  05. 統計資訊牌
+================================================== */
+
+.statistic-section {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.statistic-card {
+  position: relative;
+  min-height: 152px;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 24px 22px 22px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(204, 215, 217, 0.72);
+  box-shadow: 0 14px 34px rgba(75, 88, 94, 0.07);
+  color: #4c4640;
+  backdrop-filter: blur(10px);
+}
+
+.statistic-icon {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(216, 168, 78, 0.22);
+  color: #9d8147;
+  font-size: 1.125rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+}
+
+.statistic-card strong {
+  display: block;
+  color: #35312d;
+  font-size: clamp(1.875rem, 4vw, 2.625rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.statistic-card > span:not(.statistic-icon) {
+  color: #9d8147;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.statistic-card p {
+  margin: 4px 0 0;
+  color: #746b61;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* ==================================================
+  06. 導覽工具：分類 / 搜尋 / 排序
+================================================== */
+
+.guide-panel,
+.guide-tools {
+  padding: 18px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(204, 215, 217, 0.66);
+  box-shadow: 0 14px 36px rgba(75, 88, 94, 0.06);
+  backdrop-filter: blur(10px);
+}
+
+.guide-panel::before {
+  content: "選擇展區";
+  display: block;
+  margin-bottom: 12px;
+  color: #9d8147;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.category-filter button {
+  background: rgba(255, 255, 255, 0.76);
+  color: #52636d;
+  border-color: rgba(150, 173, 184, 0.38);
+  box-shadow: none;
+}
+
+/* 分類 hover：呼應 Hero 多彩柔焦色系 */
+.category-filter button:nth-child(1):hover {
+  background: rgba(255, 248, 226, 0.82);
+  color: #7f6630;
+  border-color: rgba(216, 168, 78, 0.42);
+  box-shadow: 0 10px 22px rgba(216, 168, 78, 0.1);
+}
+
+.category-filter button:nth-child(2):hover {
+  background: rgba(220, 238, 248, 0.86);
+  color: #496a7d;
+  border-color: rgba(111, 145, 181, 0.46);
+  box-shadow: 0 10px 22px rgba(111, 145, 181, 0.12);
+}
+
+.category-filter button:nth-child(3):hover {
+  background: rgba(255, 235, 213, 0.86);
+  color: #8a6242;
+  border-color: rgba(223, 167, 109, 0.46);
+  box-shadow: 0 10px 22px rgba(223, 167, 109, 0.12);
+}
+
+.category-filter button:nth-child(4):hover {
+  background: rgba(241, 229, 248, 0.86);
+  color: #665680;
+  border-color: rgba(169, 154, 203, 0.46);
+  box-shadow: 0 10px 22px rgba(169, 154, 203, 0.12);
+}
+
+.category-filter button:nth-child(5):hover {
+  background: rgba(224, 245, 241, 0.86);
+  color: #4f7770;
+  border-color: rgba(93, 180, 166, 0.42);
+  box-shadow: 0 10px 22px rgba(93, 180, 166, 0.1);
+}
+
+.category-filter button:nth-child(6):hover {
+  background: rgba(255, 242, 205, 0.86);
+  color: #8a6f35;
+  border-color: rgba(216, 168, 78, 0.5);
+  box-shadow: 0 10px 22px rgba(216, 168, 78, 0.12);
+}
+
+.guide-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.tool-section label {
+  display: grid;
+  gap: 9px;
+  color: #4d4740;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.tool-section input {
+  width: 100%;
+}
+
+/* ==================================================
+  07. 結果狀態列
+================================================== */
+
+.result-status {
+  padding: 14px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(204, 215, 217, 0.66);
+  color: #645d55;
+  font-size: 0.9375rem;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+/* 空資料提示 */
+.gallery-section > div[v-if] {
+  padding: 26px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px dashed rgba(150, 173, 184, 0.5);
+  color: #71695f;
+  font-size: 1rem;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+/* ==================================================
+  08. 表單區｜結尾採集邀請
+================================================== */
+
+.form-section {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 22px;
+  padding: 36px;
+  margin-top: 58px;
+  margin-bottom: 0;
+  border-radius: 34px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(204, 215, 217, 0.66);
+  box-shadow: 0 22px 58px rgba(68, 75, 78, 0.09);
+  backdrop-filter: blur(10px);
+}
+
+.form-section::before {
+  content: "03 / COLLECT　把你的片刻收進採集誌";
+  grid-column: 1 / -1;
+  display: block;
+  margin-bottom: 4px;
+  color: #3c3934;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.form-section::after {
+  content: "把那些曾經讓你停下來的片刻，輕輕安放在這座微光展館裡。";
+  grid-column: 1 / -1;
+  display: block;
+  margin-top: -8px;
+  margin-bottom: 8px;
+  color: #7b7168;
+  font-size: 0.875rem;
+}
+
+.form-group label {
+  display: grid;
+  gap: 9px;
+  color: #4d4740;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea,
+.tool-section input {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #d9d3ca;
+  border-radius: 18px;
+  background: rgba(255, 253, 249, 0.92);
+  color: #38342f;
+  outline: none;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder,
+.tool-section input::placeholder {
+  color: #aaa096;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.tool-section input:focus {
+  border-color: #84a8b8;
+  background: #ffffff;
+  box-shadow: 0 0 0 5px rgba(132, 168, 184, 0.16);
+}
+
+.form-group textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+
+.form-group:nth-of-type(3),
+.form-group:nth-of-type(4),
+.form-group:nth-of-type(6) {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+/* ==================================================
+  09. 按鈕
+================================================== */
+
+button {
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #6f91a8;
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* 主要 CTA 按鈕：毛玻璃微光版 */
+.cta-button {
+  display: inline-grid;
+  grid-template-columns: 1fr 52px;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(132, 168, 184, 0.38);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.62);
+  color: #425b66;
+  box-shadow:
+    0 12px 28px rgba(75, 88, 94, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+}
+
+.cta-button:hover {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(132, 168, 184, 0.58);
+  color: #314b56;
+  box-shadow:
+    0 16px 34px rgba(75, 88, 94, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.cta-text {
+  display: grid;
+  place-items: center;
+  padding: 12px 22px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.cta-icon {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 100%;
+  align-self: stretch;
+  background: rgba(232, 199, 129, 0.28);
+  color: #8a6f35;
+  border-left: 1px solid rgba(216, 168, 78, 0.2);
+  font-weight: 700;
+}
+
+.today-pick-section .cta-button {
+  width: 260px;
+  border-color: rgba(216, 168, 78, 0.32);
+  background: rgba(255, 255, 255, 0.66);
+}
+
+.today-pick-section .cta-icon {
+  background: rgba(216, 168, 78, 0.3);
+  color: #8f7131;
+}
+
+.form-actions .cta-button {
+  width: 260px;
+  min-width: 0;
+  border-color: rgba(132, 168, 184, 0.42);
+}
+
+.form-actions .cta-icon {
+  background: rgba(132, 168, 184, 0.24);
+  color: #526b76;
+}
+
+/* 次要按鈕：清空這次採集 */
+.secondary-button {
+  width: auto;
+  min-width: 150px;
+  min-height: 52px;
+  padding-inline: 22px;
+  border: 1px solid rgba(216, 206, 196, 0.88);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.42);
+  color: #8a7d72;
+  box-shadow:
+    0 8px 18px rgba(75, 88, 94, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+}
+
+.secondary-button:hover {
+  background: rgba(255, 248, 239, 0.72);
+  color: #514a43;
+  border-color: rgba(216, 168, 78, 0.32);
+}
+
+/* 搜尋區排序按鈕 */
+.guide-tools > button {
+  height: 48px;
+  white-space: nowrap;
+  background: transparent;
+  color: #52636d;
+  border-color: rgba(150, 173, 184, 0.45);
+}
+
+.guide-tools > button:hover {
+  background: #edf7f9;
+  color: #3e5969;
+  box-shadow: 0 10px 22px rgba(111, 145, 181, 0.1);
+}
+
+/* ==================================================
+  10. 卡片牆 Grid
+================================================== */
+
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+/* ==================================================
+  11. 卡片：展品說明牌
+================================================== */
+
+.light-card {
+  position: relative;
+  min-width: 0;
+  min-height: 540px;
+  display: grid;
+  grid-template-rows:
+    auto
+    auto
+    auto
+    minmax(5.1em, auto)
+    auto
+    auto
+    1fr
+    auto;
+  padding: 24px 22px 22px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(211, 204, 195, 0.72);
+  box-shadow: 0 16px 42px rgba(75, 88, 94, 0.08);
+  overflow: hidden;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  backdrop-filter: blur(10px);
+}
+
+.light-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 58px rgba(75, 88, 94, 0.12);
+}
+
+.light-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7px;
+  background: #d8cec4;
+}
+
+.light-card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  margin-bottom: 16px;
+  border-radius: 22px;
+}
+
+.light-card h3 {
+  margin: 10px 0 12px;
+  color: #35312d;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.light-card div {
+  margin: 7px 0;
+  color: #5a534c;
+  font-size: 1rem;
+}
+
+.light-card h3 + div {
+  display: -webkit-box;
+  min-height: 5.1em;
+  overflow: hidden;
+  color: #5a534c;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+/* 展開筆記小紙條：固定存在，避免卡片按鈕跳動 */
+.card-note {
+  min-height: 112px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-left: 3px solid rgba(216, 168, 78, 0.48);
+  border-radius: 16px;
+  background: rgba(255, 248, 239, 0.76);
+  color: #5e574f;
+}
+
+.card-note span {
+  display: block;
+  margin-bottom: 4px;
+  color: #9d8147;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.card-note p {
+  margin: 0;
+  color: #5e574f;
+  font-size: 1rem;
+}
+
+/* 卡片底部操作區 */
+.card-actions {
+  align-self: end;
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+  margin: 0;
+}
+
+.card-actions button {
+  width: 100%;
+  margin: 0;
+}
+
+/* 展開 / 收起筆記按鈕 */
+.card-actions button:first-child {
+  background: #6f91a8;
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.card-actions button:first-child:hover {
+  background: #5f829a;
+  box-shadow: 0 10px 22px rgba(82, 98, 105, 0.16);
+}
+
+/* 移出採集誌按鈕 */
+.card-actions button:last-child {
+  background: transparent;
+  color: #9b5c55;
+  border-color: rgba(155, 92, 85, 0.32);
+}
+
+.card-actions button:last-child:hover {
+  background: rgba(155, 92, 85, 0.08);
+  color: #884a43;
+}
+
+/* ==================================================
+  12. 分類色彩
+================================================== */
+
+.card-sound::before {
+  background: #6f91b5;
+}
+
+.card-food::before {
+  background: #dfa76d;
+}
+
+.card-story::before {
+  background: #a99acb;
+}
+
+.card-healing::before {
+  background: #a9d6e5;
+}
+
+.card-inspiration::before {
+  background: #a7b99e;
+}
+
+.card-sound {
+  background: linear-gradient(
+    135deg,
+    rgba(111, 145, 181, 0.12),
+    rgba(255, 255, 255, 0.78)
+  );
+}
+
+.card-food {
+  background: linear-gradient(
+    135deg,
+    rgba(223, 167, 109, 0.13),
+    rgba(255, 255, 255, 0.78)
+  );
+}
+
+.card-story {
+  background: linear-gradient(
+    135deg,
+    rgba(169, 154, 203, 0.13),
+    rgba(255, 255, 255, 0.78)
+  );
+}
+
+.card-healing {
+  background: linear-gradient(
+    135deg,
+    rgba(169, 214, 229, 0.15),
+    rgba(255, 255, 255, 0.78)
+  );
+}
+
+.card-inspiration {
+  background: linear-gradient(
+    135deg,
+    rgba(167, 185, 158, 0.15),
+    rgba(255, 255, 255, 0.78)
+  );
+}
+
+/* ==================================================
+  13. RWD
+================================================== */
+
+@media (max-width: 960px) {
+  .card-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .guide-tools {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-tools > button {
+    width: 100%;
+  }
+
+  .today-section {
+    grid-template-columns: 1fr;
+  }
+
+  .today-pick-section {
+    justify-items: start;
+    padding-right: 0;
+  }
+
+  .today-pick-section .cta-button {
+    width: min(100%, 320px);
+  }
+
+  .today-result {
+    width: 100%;
+  }
+}
+
+@media (max-width: 820px) {
+  .site-glow {
+    inset: -24%;
+  }
+
+  .site-glow::after {
+    opacity: 0.72;
+  }
+
+  .glow-orb {
+    opacity: 0.52;
+    filter: blur(34px);
+  }
+
+  #app {
+    padding: 28px 16px 64px;
+  }
+
+  .welcome {
+    min-height: 360px;
+    padding: 64px 22px;
+    border-radius: 32px;
+  }
+
+  .welcome::before {
+    top: 28px;
+    font-size: 0.625rem;
+  }
+
+  .welcome::after {
+    inset: 14%;
+  }
+
+  .today-section {
+    padding: 30px 24px;
+    border-radius: 30px;
+  }
+
+  .today-section::before {
+    left: 24px;
+  }
+
+  .today-section::after {
+    right: 24px;
+  }
+
+  .today-hint {
+    margin-top: 42px;
+    font-size: 1rem;
+  }
+
+  .today-result {
+    grid-template-columns: 1fr;
+  }
+
+  .today-image {
+    height: 210px;
+  }
+
+  .statistic-section {
+    grid-template-columns: 1fr;
+  }
+
+  .form-section {
+    grid-template-columns: 1fr;
+    padding: 26px;
+    border-radius: 30px;
+  }
+
+  .form-group:nth-of-type(3),
+  .form-group:nth-of-type(4),
+  .form-group:nth-of-type(6) {
+    grid-column: auto;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions .cta-button {
+    width: 100%;
+  }
+
+  .secondary-button {
+    width: 100%;
+  }
+
+  .category-filter {
+    gap: 8px;
+  }
+
+  .category-filter button {
+    width: auto;
+  }
+
+  .light-card {
+    padding: 24px;
+    border-radius: 28px;
+    min-height: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .card-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .welcome h1 {
+    letter-spacing: 0.08em;
+  }
+
+  .welcome p {
+    font-size: 0.9375rem;
+  }
+
+  .gallery-section h2 {
+    font-size: 1.75rem;
+  }
+
+  .today-info h4 {
+    font-size: 1.375rem;
+  }
+
+  .form-section::before {
+    font-size: 1.3125rem;
+  }
+
+  .result-status {
+    border-radius: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-glow::before,
+  .hero-glow::after,
+  .glow-orb,
+  .site-glow::after {
+    animation: none;
+  }
+}

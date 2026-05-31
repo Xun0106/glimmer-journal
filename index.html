@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="zh-hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>微光採集誌</title>
+
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+
+  <body>
+    <div class="site-glow" aria-hidden="true">
+      <span class="glow-orb glow-orb-1"></span>
+      <span class="glow-orb glow-orb-2"></span>
+      <span class="glow-orb glow-orb-3"></span>
+    </div>
+    <!-- Vue 掛載入口 -->
+    <div id="app">
+      <!-- 揭開序幕！ -->
+      <header class="welcome">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <h1>—微光採集誌—</h1>
+        <p>採集那些看似微小，卻點亮日常片刻的聲音、味道與故事。</p>
+      </header>
+
+      <section class="today-section">
+        <p class="today-hint">讓採集誌替今天抽出一束適合打開的微光。</p>
+
+        <div class="today-pick-section">
+          <button type="button" class="cta-button" @click="pickTodayLight">
+            <span class="cta-text">抽一枚今日微光</span>
+            <span class="cta-icon">✦</span>
+          </button>
+
+          <div class="today-result" v-if="todayPick">
+            <img
+              v-if="todayPick.imgAddress"
+              class="today-image"
+              v-bind:src="todayPick.imgAddress"
+              v-bind:alt="todayPick.lightName"
+            />
+
+            <div class="today-info">
+              <h3>今日微光</h3>
+
+              <p class="today-category">
+                {{ getCategoryIcon(todayPick.lightCategory) }} {{
+                todayPick.lightCategory }}
+              </p>
+
+              <h4>{{ todayPick.lightName }}</h4>
+
+              <p>{{ todayPick.reasonArea }}</p>
+
+              <p class="today-moment">
+                適合打開的時候：{{ todayPick.momentToEnjoy }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 卡片展區開始 -->
+      <section class="gallery-section">
+        <h2>微光展區</h2>
+
+        <div class="statistic-section">
+          <div class="statistic-card">
+            <span class="statistic-icon">✦</span>
+            <strong>{{ totalCollections }}</strong>
+            <span>已採集微光</span>
+            <p>目前收藏在展區裡的片刻</p>
+          </div>
+
+          <div class="statistic-card">
+            <span class="statistic-icon">☆</span>
+            <strong>{{ averageRating }} / 5</strong>
+            <span>平均心動值</span>
+            <p>所有收藏的整體推薦程度</p>
+          </div>
+
+          <div class="statistic-card">
+            <span class="statistic-icon">◇</span>
+            <strong>{{ favoriteCount }}</strong>
+            <span>館長私藏</span>
+            <p>被評為 5 星的珍藏項目</p>
+          </div>
+        </div>
+
+        <div class="guide-panel">
+          <div class="category-filter">
+            <button type="button" @click="selectedCategory = '全部'">
+              全部
+            </button>
+            <button type="button" @click="selectedCategory = '聲音微光'">
+              聲音微光
+            </button>
+            <button type="button" @click="selectedCategory = '胃袋微光'">
+              胃袋微光
+            </button>
+            <button type="button" @click="selectedCategory = '故事微光'">
+              故事微光
+            </button>
+            <button type="button" @click="selectedCategory = '療癒微光'">
+              療癒微光
+            </button>
+            <button type="button" @click="selectedCategory = '靈感微光'">
+              靈感微光
+            </button>
+          </div>
+        </div>
+
+        <div class="guide-tools">
+          <div class="tool-section">
+            <label for="search-text"
+              >尋找一束微光
+              <input
+                id="search-text"
+                type="text"
+                placeholder="請輸入收藏名稱"
+                v-model.trim="searchText"
+              />
+            </label>
+          </div>
+
+          <button type="button" @click="sortByRating = !sortByRating">
+            {{sortByRating ? "恢復原本順序" : "由最心動開始"}}
+          </button>
+        </div>
+
+        <div class="result-status">
+          正在瀏覽「{{ selectedCategory }}」展區， 共找到 {{
+          filteredCollections.length }} 束微光。
+        </div>
+
+        <div v-if="filteredCollections.length === 0">
+          這裡暫時沒有符合的微光。
+        </div>
+        <!-- 如果回傳的是空陣列，長度就是零。不能用是否等於[]來判斷，因為對JS來說，兩個[]不是同個東西。 -->
+
+        <div class="card-list">
+          <article
+            class="light-card"
+            v-bind:class="getCategoryClass(item.lightCategory)"
+            v-for="(item, index) in filteredCollections"
+            :key="item.id"
+          >
+            <img
+              v-if="item.imgAddress"
+              v-bind:src="item.imgAddress"
+              v-bind:alt="item.lightName"
+            />
+
+            <div>
+              {{ getCategoryIcon(item.lightCategory) }} {{ item.lightCategory }}
+            </div>
+
+            <h3>{{ item.lightName }}</h3>
+
+            <div>{{ item.reasonArea }}</div>
+
+            <div>心動程度：{{ item.ratingStar }} / 5</div>
+
+            <div v-if="item.ratingStar === 5">✦ 館長私藏</div>
+
+            <div class="card-note">
+              <template v-if="item.isOpen">
+                <span>適合打開的時候</span>
+                <p>{{ item.momentToEnjoy }}</p>
+              </template>
+
+              <template v-else>
+                <span>筆記收合中</span>
+                <p>展開後，可以看見這束微光適合被打開的時刻。</p>
+              </template>
+            </div>
+
+            <div class="card-actions">
+              <button type="button" @click="item.isOpen = !item.isOpen">
+                {{item.isOpen ? "收起筆記":"展開筆記"}}
+              </button>
+
+              <button type="button" @click="deleteCollection(item.id)">
+                移出採集誌
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 表單區開始 -->
+      <section class="form-section">
+        <div class="form-group">
+          <label for="light-name"
+            >微光名稱
+            <input
+              id="light-name"
+              type="text"
+              placeholder="請輸入收藏名稱"
+              v-model.trim="lightName"
+            />
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="light-category">
+            微光分類
+            <select id="light-category" v-model="lightCategory">
+              <option value="" hidden>請選擇分類</option>
+              <option value="聲音微光">聲音微光</option>
+              <option value="胃袋微光">胃袋微光</option>
+              <option value="故事微光">故事微光</option>
+              <option value="療癒微光">療癒微光</option>
+              <option value="靈感微光">靈感微光</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="img-address"
+            >封面圖片網址<input
+              id="img-address"
+              type="url"
+              placeholder="請貼上圖片網址"
+              v-model="imgAddress"
+          /></label>
+        </div>
+
+        <div class="form-group">
+          <label for="reason-area"
+            >一句收藏理由<textarea
+              name=""
+              id="reason-area"
+              placeholder="留下一句你想收藏它的原因"
+              v-model="reasonArea"
+            ></textarea>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="rating-star"
+            >心動程度<select
+              name=""
+              id="rating-star"
+              v-model.number="ratingStar"
+            >
+              <option value="1">1 星</option>
+              <option value="2">2 星</option>
+              <option value="3">3 星</option>
+              <option value="4">4 星</option>
+              <option value="5">5 星｜館長私藏</option>
+            </select></label
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="moment-to-enjoy"
+            >適合打開的時候<input
+              id="moment-to-enjoy"
+              type="text"
+              placeholder="例如：下雨天、通勤"
+              v-model="momentToEnjoy"
+          /></label>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cta-button" @click="addCollection()">
+            <span class="cta-text">收進採集誌</span>
+            <span class="cta-icon">→</span>
+          </button>
+
+          <button type="button" class="secondary-button" @click="clearForm()">
+            清空這次採集
+          </button>
+        </div>
+      </section>
+      <!-- 表單區結束 -->
+
+      <!-- ///////////////////////////// -->
+    </div>
+
+    <!-- 引入 Vue -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <script>
+      const { createApp, ref, computed } = Vue;
+
+      // 創造一個 Vue 應用
+      const app = createApp({
+        setup() {
+          //表單欄位用的資料
+          const lightName = ref("");
+          const lightCategory = ref("");
+          const imgAddress = ref("");
+          const reasonArea = ref("");
+          const ratingStar = ref(5);
+          const momentToEnjoy = ref("");
+
+          const searchText = ref("");
+
+          const selectedCategory = ref("全部");
+
+          const todayPick = ref(null);
+
+          const sortByRating = ref(false);
+
+          //收藏進來的資料
+          const collections = ref([
+            {
+              id: 1,
+              lightName: "Merry Christmas Mr. Lawrence",
+              lightCategory: "聲音微光",
+              imgAddress: "./img/sound-professor.png",
+              reasonArea:
+                "像一束集結靜謐、冷冽、熱切的韜光，陪伴聽者遁入深邃的內在時空。",
+              ratingStar: 5,
+              momentToEnjoy: "夜晚、寫作前、需要整理情緒時",
+              isOpen: false,
+            },
+            {
+              id: 2,
+              lightName: "一碗赤楽猿的柚子塩拉麵",
+              lightCategory: "胃袋微光",
+              imgAddress: "./img/delicacy-ramen.png",
+              reasonArea:
+                "清爽的柚子與雅緻的鹹味交相融合，舌尖像是被拉麵溫柔地擁抱。",
+              ratingStar: 4,
+              momentToEnjoy: "下課後、下雨天、突然想來碗拉麵時",
+              isOpen: false,
+            },
+            {
+              id: 3,
+              lightName: "午後的慵懶厚脂海豹",
+              lightCategory: "療癒微光",
+              imgAddress: "./img/heal-seal.png",
+              reasonArea: "海豹只是安靜地躺躺，好像在提醒我可以不用過度努力。",
+              ratingStar: 3,
+              momentToEnjoy: "腦袋快炸、想躺平的時候",
+              isOpen: false,
+            },
+          ]);
+
+          const nextId = ref(4);
+
+          //   搜尋功能(以下改成同時可以分類，也可以搜尋)
+          // const filteredCollections = computed(function () {
+          //   if (searchText.value === "") {
+          //     return collections.value;
+          //   }
+
+          //   如果搜尋文字是空的，就直接把所有的collections陣列資料傳回來
+
+          //   return collections.value.filter(function (item) {
+          //     return item.lightName.includes(searchText.value);
+          //   });
+
+          //   如果使用者有搜尋東西，就用filter來一個一個檢查，再把有包括搜尋文字的lightName抓出來傳回去
+          //   拿collections.value -> 用filter()來一筆一筆檢查 -> 只留下符篩選條件的item -> 把篩選後的新陣列return給computed
+
+          //   第3個return：告訴filter這一筆item要不要留下來；所以這裡的return是給filter()，不是給computed
+          // });
+
+          const filteredCollections = computed(function () {
+            let result = collections.value;
+
+            //把全部的收藏放進result這個變數裡。
+
+            if (selectedCategory.value !== "全部") {
+              result = result.filter(function (item) {
+                return item.lightCategory === selectedCategory.value;
+              });
+            }
+
+            //如果目前選的分類不是全部，就只留下同分類的卡片。
+
+            if (searchText.value !== "") {
+              result = result.filter(function (item) {
+                return item.lightName.includes(searchText.value);
+              });
+            }
+
+            //如果搜尋框裡有東西，就再從目前的結果裡面搜尋有符合名稱的東西。
+
+            if (sortByRating.value === true) {
+              result = result.slice().sort(function (a, b) {
+                return b.ratingStar - a.ratingStar;
+              });
+            }
+
+            //先複製一份目前的result陣列，然後對這份複製品進行排序。
+            //排序規則：心動程度較高的排前面。
+
+            return result;
+
+            //最後再把result回傳給畫面。
+          });
+
+          const totalCollections = computed(function () {
+            return collections.value.length;
+          });
+
+          const averageRating = computed(function () {
+            if (collections.value.length === 0) {
+              return 0;
+            }
+            //如果收藏數量是 0，平均值回傳 0
+
+            //否則
+
+            let total = 0;
+
+            //建立 total，從 0 開始
+
+            collections.value.forEach(function (item) {
+              total = total + item.ratingStar;
+            });
+
+            //用 forEach 一張一張卡片檢查
+            //把每張卡片的 ratingStar 加進 total
+
+            return (total / collections.value.length).toFixed(1);
+            //把 total 除以收藏總數
+            //用 toFixed(1) 保留小數點 1 位
+          });
+
+          const favoriteCount = computed(function () {
+            return collections.value.filter(function (item) {
+              return item.ratingStar === 5;
+            }).length;
+          });
+          //從 collections 裡面篩出 ratingStar 等於 5 的卡片，再用.length算出有幾張
+
+          //新增收藏進來用的函式
+
+          function addCollection() {
+            if (lightName.value === "") {
+              alert("請先為這束微光取一個名字。");
+              return;
+            }
+
+            if (lightCategory.value === "") {
+              alert("請選擇微光分類。");
+              return;
+            }
+
+            collections.value.push({
+              id: nextId.value,
+              lightName: lightName.value,
+              lightCategory: lightCategory.value,
+              imgAddress: imgAddress.value || "./img/default.png",
+              reasonArea: reasonArea.value,
+              ratingStar: ratingStar.value,
+              momentToEnjoy: momentToEnjoy.value,
+              isOpen: false,
+            });
+
+            nextId.value = nextId.value + 1;
+
+            //按下新增後清空表單
+
+            lightName.value = "";
+            lightCategory.value = "";
+            imgAddress.value = "";
+            reasonArea.value = "";
+            ratingStar.value = 5;
+            momentToEnjoy.value = "";
+          }
+
+          function clearForm() {
+            lightName.value = "";
+            lightCategory.value = "";
+            imgAddress.value = "";
+            reasonArea.value = "";
+            ratingStar.value = 5;
+            momentToEnjoy.value = "";
+          }
+
+          function deleteCollection(deletedId) {
+            const targetIndex = collections.value.findIndex(function (item) {
+              return item.id === deletedId;
+            });
+
+            if (targetIndex !== -1) {
+              collections.value.splice(targetIndex, 1);
+            }
+
+            if (todayPick.value && todayPick.value.id === deletedId) {
+              todayPick.value = null;
+            }
+          }
+          //deleteColleciton會收到一個 id
+          //用 findIndex 從 collections 裡找出同 id 的卡片位置
+          //如果找得到，targetIndex 就會是0,1,2之類的位置
+          //如果找不到，targetIndex 就會是-1
+          //只有在targetIndex 不是-1的時候，才用splice刪掉那一筆
+
+          function pickTodayLight() {
+            if (collections.value.length === 0) {
+              alert("目前還沒有可以抽選的微光。");
+              return;
+            }
+            const randomIndex = Math.floor(
+              Math.random() * collections.value.length,
+            );
+
+            //Math.random() -> 產生一個大於等於0，小於1的隨機小數。
+            //乘上陣列長度，讓隨機範圍可以自動跟著收藏數量變動
+            //Math.floor() -> 無條件捨去
+
+            todayPick.value = collections.value[randomIndex];
+            //取陣列中某個位置的資料
+          }
+
+          function getCategoryIcon(category) {
+            if (category === "聲音微光") {
+              return "♪";
+            }
+
+            if (category === "胃袋微光") {
+              return "☕";
+            }
+
+            if (category === "故事微光") {
+              return "▣";
+            }
+
+            if (category === "療癒微光") {
+              return "♡";
+            }
+
+            if (category === "靈感微光") {
+              return "✦";
+            }
+            return "";
+          }
+
+          function getCategoryClass(category) {
+            if (category === "聲音微光") {
+              return "card-sound";
+            }
+
+            if (category === "胃袋微光") {
+              return "card-food";
+            }
+
+            if (category === "故事微光") {
+              return "card-story";
+            }
+
+            if (category === "療癒微光") {
+              return "card-healing";
+            }
+
+            if (category === "靈感微光") {
+              return "card-inspiration";
+            }
+
+            return "";
+          }
+
+          return {
+            lightName,
+            lightCategory,
+            imgAddress,
+            reasonArea,
+            ratingStar,
+            momentToEnjoy,
+            collections,
+            addCollection,
+            clearForm,
+            getCategoryIcon,
+            searchText,
+            filteredCollections,
+            selectedCategory,
+            sortByRating,
+            totalCollections,
+            averageRating,
+            favoriteCount,
+            nextId,
+            deleteCollection,
+            todayPick,
+            pickTodayLight,
+            getCategoryClass,
+          };
+        },
+      });
+
+      // 綁定到 id 為 app 的 DOM 元素
+      app.mount("#app");
+    </script>
+  </body>
+</html>
